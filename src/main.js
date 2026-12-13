@@ -10,7 +10,11 @@ let wavefrontView = null;
 let mirrorView = null;
 
 const now = new Date();
-$("date").value = now.toISOString().slice(0, 10);
+$("date").value = [
+  now.getFullYear(),
+  String(now.getMonth() + 1).padStart(2, "0"),
+  String(now.getDate()).padStart(2, "0")
+].join("-");
 
 function observationDate() {
   const [year, month, day] = $("date").value.split("-").map(Number);
@@ -26,7 +30,7 @@ function drawPsf(canvas, psf, tint = [120, 190, 255]) {
   ctx.fillRect(0, 0, w, h);
   const image = ctx.createImageData(w, h);
   const size = psf.length;
-  const max = Math.max(...psf);
+  const max = Math.max(...psf.flatMap((row) => Array.from(row)));
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const sx = Math.min(size - 1, Math.floor(x / w * size));
