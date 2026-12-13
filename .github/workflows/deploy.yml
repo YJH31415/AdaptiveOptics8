@@ -20,6 +20,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -28,6 +30,12 @@ jobs:
         run: npm install
       - name: Build
         run: npm run build
+      - name: Verify production output
+        run: |
+          test -s dist/index.html
+          test -d dist/assets
+          grep -q '/AdaptiveOptics8/assets/' dist/index.html
+          echo "Vite production assets verified."
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
