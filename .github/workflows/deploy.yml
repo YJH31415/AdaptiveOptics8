@@ -34,6 +34,8 @@ jobs:
         run: |
           test -s dist/index.html
           test -d dist/assets
+          test -s dist/styles.css
+          grep -q 'href="./styles.css"' dist/index.html
           grep -q '/AdaptiveOptics8/assets/' dist/index.html
           echo "Vite production assets verified."
       - name: Upload Pages artifact
