@@ -1,4 +1,3 @@
-import "./styles.css";
 import { createAdaptiveOpticsSimulation } from "./optics/adaptive-optics.js";
 import { createSurfaceView } from "./rendering/surface-view.js";
 import { initializeStellarium } from "./astronomy/stellarium-engine.js";
