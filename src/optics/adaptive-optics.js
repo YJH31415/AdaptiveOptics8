@@ -135,11 +135,17 @@ function fft2dIntensity(phase) {
     fft.transform(columnOutput, columnInput);
     for (let y = 0; y < N; y++) {
       const re = columnOutput[y * 2], im = columnOutput[y * 2 + 1];
-      output[y][x] = re * re + im * im;
+      // fftshift: move zero spatial frequency to the center of the displayed PSF.
+      const shiftedY = (y + N / 2) % N;
+      const shiftedX = (x + N / 2) % N;
+      output[shiftedY][shiftedX] = re * re + im * im;
     }
   }
-  const max = Math.max(...output.flatMap((row) => Array.from(row)));
-  if (max > 0) for (const row of output) for (let x = 0; x < N; x++) row[x] /= max;
+  // Normalize total energy, not peak intensity. This keeps peak ratios
+  // meaningful when comparing turbulent and diffraction-limited PSFs.
+  let total = 0;
+  for (const row of output) for (const value of row) total += value;
+  if (total > 0) for (const row of output) for (let x = 0; x < N; x++) row[x] /= total;
   return output;
 }
 
@@ -163,7 +169,9 @@ export function createAdaptiveOpticsSimulation() {
       const beforePSF = fft2dIntensity(phaseScreen);
       const afterPSF = fft2dIntensity(mirror.residual);
       const residualRms = rms(mirror.residual);
-      const strehl = Math.min(1, Math.max(0, Math.max(...afterPSF.flatMap((r) => Array.from(r)))));
+      const idealPeak = Math.max(...idealPSF.flatMap((row) => Array.from(row)));
+      const correctedPeak = Math.max(...afterPSF.flatMap((row) => Array.from(row)));
+      const strehl = idealPeak > 0 ? Math.min(1, Math.max(0, correctedPeak / idealPeak)) : 0;
       return {
         phaseScreen,
         sensorSlopes: measured,
