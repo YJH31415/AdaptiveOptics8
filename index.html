@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#080d18" />
+  <meta name="description" content="대기 난류에 의한 천체 영상 왜곡과 적응 광학 보정을 탐구하는 교육용 시뮬레이터" />
+  <title>적응 광학 시뮬레이션</title>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <a class="brand" href="./"><span class="brand-mark">AO</span><span>적응 광학 시뮬레이션<small>ADAPTIVE OPTICS LAB</small></span></a>
+      <div class="topbar-right"><span class="live-dot"></span><span id="system-status">시뮬레이션 준비 중</span></div>
+    </header>
+
+    <main class="page">
+      <section class="intro">
+        <div><p class="eyebrow">ASTRONOMY × OPTICS</p><h1>대기 난류를 넘어,<br /><span>선명한 별빛으로.</span></h1><p class="intro-copy">실제 하늘을 관측하고, 대기 난류가 만든 파면 왜곡을 적응 광학으로 보정하는 과정을 살펴봅니다.</p></div>
+        <div class="intro-badge"><span>EDUCATIONAL</span><strong>AO / 01</strong><small>실험용 시뮬레이터</small></div>
+      </section>
+
+      <section class="panel observation-panel">
+        <div class="section-heading"><div><p class="eyebrow">01 / OBSERVATION</p><h2>관측 환경</h2></div><span class="section-note">위치와 시간을 설정하세요</span></div>
+        <div class="controls-grid">
+          <label>관측 지역<input id="location-name" value="서울" autocomplete="off" /></label>
+          <label>위도<input id="latitude" type="number" step="0.0001" value="37.5665" /></label>
+          <label>경도<input id="longitude" type="number" step="0.0001" value="126.9780" /></label>
+          <label>관측 날짜<input id="date" type="date" /></label>
+          <label>관측 시간<input id="time" type="time" step="1" value="21:00:00" /></label>
+          <button class="button button-primary" id="apply-observation">관측 환경 적용</button>
+        </div>
+      </section>
+
+      <section class="panel sky-panel">
+        <div class="section-heading"><div><p class="eyebrow">02 / NIGHT SKY</p><h2>실제 하늘 관측</h2></div><span class="status-pill" id="stellarium-status">엔진 확인 중</span></div>
+        <div class="sky-layout">
+          <div class="sky-viewport" id="sky-viewport">
+            <canvas id="stellarium-canvas" aria-label="Stellarium 하늘 렌더링 화면"></canvas>
+            <div class="sky-fallback" id="sky-fallback">
+              <div class="fallback-orbit"></div><div class="fallback-copy"><span class="eyebrow">SKY ENGINE</span><strong>Stellarium 엔진 연결 대기</strong><p>엔진 파일과 천문 데이터가 준비되면 이 영역에 실제 하늘·지면·천체가 표시됩니다.</p><code>public/vendor/stellarium/</code></div>
+            </div>
+            <div class="sky-overlay"><span>OBSERVATORY VIEW</span><span id="sky-time-label">--:--:--</span></div>
+          </div>
+          <aside class="sky-tools">
+            <div><span class="tool-label">선택한 천체</span><strong id="object-name">선택된 천체 없음</strong><p id="object-type">하늘에서 천체를 선택하세요.</p></div>
+            <div class="object-data"><span>고도</span><strong id="object-altitude">—</strong><span>방위각</span><strong id="object-azimuth">—</strong><span>적경</span><strong id="object-ra">—</strong><span>적위</span><strong id="object-dec">—</strong></div>
+            <div class="tool-actions"><button class="button button-ghost" id="center-object" disabled>천체 중앙 정렬</button><button class="button button-ghost" id="reset-view">시야 초기화</button></div>
+            <p class="micro-note">현재 단계에서는 엔진 파일이 없을 경우 대체 별자리 화면을 실제 Stellarium으로 오인하지 않도록 연결 상태를 명확히 표시합니다.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="panel image-panel">
+        <div class="section-heading"><div><p class="eyebrow">03 / IMAGE QUALITY</p><h2>천체 영상 비교</h2></div><span class="section-note" id="selected-source">시뮬레이션 기준 별: Vega (가상 테스트 광원)</span></div>
+        <div class="image-grid">
+          <article class="image-card"><div class="image-title"><span class="legend-dot red"></span><div><strong>보정 전</strong><small>대기 난류 적용</small></div></div><canvas id="before-image" width="320" height="220"></canvas><p>왜곡된 파면으로 인한 PSF</p></article>
+          <article class="image-card featured"><div class="image-title"><span class="legend-dot cyan"></span><div><strong>보정 후</strong><small>적응 광학 적용</small></div></div><canvas id="after-image" width="320" height="220"></canvas><p>변형 거울 보정 후 잔여 파면의 PSF</p></article>
+          <article class="image-card"><div class="image-title"><span class="legend-dot"></span><div><strong>이상적 영상</strong><small>대기 난류 없음</small></div></div><canvas id="ideal-image" width="320" height="220"></canvas><p>동일한 망원경의 회절 제한 PSF</p></article>
+        </div>
+        <p class="science-note">현재 영상은 점광원에 대한 파면 기반 PSF 시연입니다. 실제 천체를 선택하는 Stellarium 연동과 행성·달 표면 텍스처 처리는 다음 통합 단계에서 연결합니다.</p>
+      </section>
+
+      <section class="panel">
+        <div class="section-heading"><div><p class="eyebrow">04 / ATMOSPHERE & CONTROL</p><h2>대기 및 보정 설정</h2></div><label class="switch-label"><input id="ao-enabled" type="checkbox" checked /><span class="switch"></span>적응 광학 ON</label></div>
+        <div class="settings-grid">
+          <label class="range-control"><span>대기 난류 강도 <strong id="turbulence-value">보통</strong></span><input id="turbulence" type="range" min="0.4" max="2.4" step="0.1" value="1.2" /><small>값이 커질수록 파면 왜곡이 강해집니다.</small></label>
+          <label class="range-control"><span>프리드 파라미터 r₀ <strong id="r0-value">0.15 m</strong></span><input id="r0" type="range" min="0.06" max="0.30" step="0.01" value="0.15" /><small>r₀가 작을수록 대기 난류가 강합니다.</small></label>
+          <label class="range-control"><span>관측 파장 λ <strong id="wavelength-value">550 nm</strong></span><input id="wavelength" type="range" min="450" max="700" step="10" value="550" /><small>파장에 따라 위상과 회절 특성이 달라집니다.</small></label>
+          <label class="range-control"><span>망원경 구경 <strong id="aperture-value">2.0 m</strong></span><input id="aperture" type="range" min="0.5" max="8" step="0.5" value="2" /><small>구경이 클수록 회절 한계가 작아집니다.</small></label>
+        </div>
+        <div class="metrics-grid"><div class="metric"><span>STREHL RATIO</span><strong id="strehl-value">—</strong><small>이상적 PSF 대비 최대 강도</small></div><div class="metric"><span>WAVEFRONT RMS</span><strong id="rms-value">—</strong><small>잔여 위상 오차 (rad)</small></div><div class="metric"><span>SIMULATION RATE</span><strong id="rate-value">20 Hz</strong><small>목표 업데이트 주기</small></div></div>
+        <div class="button-row"><button class="button button-primary" id="run-simulation">시뮬레이션 다시 실행</button><span class="micro-note" id="simulation-status">초기 시뮬레이션을 준비하고 있습니다.</span></div>
+      </section>
+
+      <section class="panel">
+        <div class="section-heading"><div><p class="eyebrow">05 / CONTROL MATRICES</p><h2>센서 측정값과 제어 행렬</h2></div><span class="section-note">Shack–Hartmann · 4×4 센서 / 5×5 액추에이터</span></div>
+        <div class="matrix-grid"><article><div class="matrix-heading"><strong>센서 기울기 행렬 (X)</strong><small>서브어퍼처별 측정값</small></div><div id="sensor-matrix" class="matrix-view"></div></article><article><div class="matrix-heading"><strong>액추에이터 명령 행렬</strong><small>변형 거울 구동량 (정규화)</small></div><div id="actuator-matrix" class="matrix-view actuator-matrix"></div></article></div>
+      </section>
+
+      <section class="panel">
+        <div class="section-heading"><div><p class="eyebrow">06 / 3D OPTICS</p><h2>파면과 변형 거울</h2></div><span class="section-note">마우스로 회전 · 휠로 확대</span></div>
+        <div class="surface-grid"><article><div class="surface-heading"><strong>대기 난류 파면</strong><small>Atmospheric phase</small></div><div id="wavefront-3d" class="surface-view"><span>3D 파면 초기화 중</span></div></article><article><div class="surface-heading"><strong>변형 거울 표면</strong><small>Deformable mirror</small></div><div id="mirror-3d" class="surface-view"><span>3D 거울 초기화 중</span></div></article></div>
+      </section>
+
+      <footer class="footer"><span>적응 광학 시뮬레이션 · 교육용 프로토타입</span><span>물리 모델과 근사 조건은 README에 기록합니다.</span></footer>
+    </main>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
